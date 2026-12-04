@@ -67,7 +67,8 @@ final class TurbocovDriver extends Driver
         $lines = stop();
         $newFiles = array_diff_key($lines, $this->knownFiles);
 
-        // php-code-coverage reads the lines that did not run only from the first data of a file
+        // php-code-coverage needs the lines that did not run one time for each file.
+        // Before 14.6 it reads them only from the first data of a file.
         if ($newFiles !== []) {
             $executableLines = get_executable_lines(array_keys($newFiles));
 
