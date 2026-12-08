@@ -3,9 +3,11 @@
 namespace ShipMonk\Turbocov;
 
 use LogicException;
+use SebastianBergmann\CodeCoverage\BranchCoverageNotSupportedException;
 use SebastianBergmann\CodeCoverage\Data\RawCodeCoverageData;
 use SebastianBergmann\CodeCoverage\Driver\Driver;
 use SebastianBergmann\CodeCoverage\Driver\Granularity;
+use SebastianBergmann\CodeCoverage\PathCoverageNotSupportedException;
 use turbocov\CannotCollectException;
 use function array_diff_key;
 use function array_keys;
@@ -68,6 +70,24 @@ final class TurbocovDriver extends Driver
         }
 
         return $version;
+    }
+
+    /**
+     * @throws BranchCoverageNotSupportedException
+     * @throws PathCoverageNotSupportedException
+     */
+    public function setGranularity(Granularity $granularity): void
+    {
+        // The message of the parent does not tell the reason
+        if ($granularity === Granularity::LineAndBranch && !$this->canCollectBranchCoverage()) {
+            throw new BranchCoverageNotSupportedException(
+                function_exists('turbocov\stop_with_branches')
+                    ? 'turbocov cannot collect branches: turbocov.branches is 0. Start PHP with turbocov.branches=1.'
+                    : "turbocov cannot collect branches: turbocov {$this->version()} has no branch mode",
+            );
+        }
+
+        parent::setGranularity($granularity);
     }
 
     public function start(): void

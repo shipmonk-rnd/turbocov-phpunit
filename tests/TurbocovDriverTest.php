@@ -9,6 +9,7 @@ use function array_map;
 use function escapeshellarg;
 use function exec;
 use function file_get_contents;
+use function function_exists;
 use function implode;
 use function is_file;
 use function json_decode;
@@ -122,6 +123,29 @@ final class TurbocovDriverTest extends TestCase
             ],
             $this->readBranchCounts($clover),
         );
+    }
+
+    #[RequiresFunction('turbocov\stop_with_branches')]
+    public function testRunStopsWhenBranchCoverageIsRequestedWithoutBranchSetting(): void
+    {
+        [$exitCode, $output] = $this->runProject(['-d', 'turbocov.branches=0'], ['--branch-coverage', '--coverage-text']);
+
+        self::assertNotSame(0, $exitCode, $output);
+        self::assertStringContainsString('turbocov cannot collect branches: turbocov.branches is 0. Start PHP with turbocov.branches=1.', $output);
+        self::assertStringNotContainsString('OK (', $output);
+    }
+
+    public function testRunStopsWhenBranchCoverageIsRequestedWithoutBranchMode(): void
+    {
+        if (function_exists('turbocov\stop_with_branches')) {
+            self::markTestSkipped('The turbocov extension has the branch mode');
+        }
+
+        [$exitCode, $output] = $this->runProject([], ['--branch-coverage', '--coverage-text']);
+
+        self::assertNotSame(0, $exitCode, $output);
+        self::assertMatchesRegularExpression('~turbocov cannot collect branches: turbocov \S+ has no branch mode~', $output);
+        self::assertStringNotContainsString('OK (', $output);
     }
 
     #[RequiresFunction('turbocov\stop_with_branches')]
