@@ -31,6 +31,18 @@ php -d turbocov.collect_paths=src vendor/bin/phpunit --coverage-html coverage
 
 The [README of turbocov](https://github.com/shipmonk-rnd/turbocov#readme) describes the settings, the limitations and the use with older PHPUnit.
 
+## Branch coverage
+
+Branch coverage needs a turbocov version with branch mode. Start PHP with `turbocov.branches=1`, and run PHPUnit with `--branch-coverage` (or set `branchCoverage="true"` on `<coverage>` in `phpunit.xml`):
+
+```sh
+php -d turbocov.collect_paths=src -d turbocov.branches=1 vendor/bin/phpunit --branch-coverage --coverage-html coverage
+```
+
+PHP reads `turbocov.branches` only when it starts. Thus an `<ini>` element in `phpunit.xml` cannot set it.
+
+The driver does not give path coverage (`--path-coverage`).
+
 ## Requirements
 
 - PHPUnit 13.3 or later
