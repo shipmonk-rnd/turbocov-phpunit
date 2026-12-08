@@ -64,7 +64,15 @@ final class TurbocovDriver extends Driver
 
     public function stop(): RawCodeCoverageData
     {
-        $lines = stop();
+        return RawCodeCoverageData::fromLineCoverage($this->addExecutableLines(stop()));
+    }
+
+    /**
+     * @param array<non-empty-string, array<int<1, max>, 1>> $lines
+     * @return array<non-empty-string, array<int<1, max>, int>>
+     */
+    private function addExecutableLines(array $lines): array
+    {
         $newFiles = array_diff_key($lines, $this->knownFiles);
 
         // php-code-coverage needs the lines that did not run one time for each file.
@@ -82,7 +90,7 @@ final class TurbocovDriver extends Driver
             }
         }
 
-        return RawCodeCoverageData::fromLineCoverage($lines);
+        return $lines;
     }
 
 }
