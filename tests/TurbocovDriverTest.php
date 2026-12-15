@@ -182,6 +182,26 @@ final class TurbocovDriverTest extends TestCase
     }
 
     #[RequiresFunction('turbocov\stop_with_branches')]
+    public function testStopGivesFunctionNamesOfPhpCodeCoverage(): void
+    {
+        $names = $this->runDriverWithBranches(self::BRANCHES, <<<'PHP'
+            $driver->start();
+            require $argv[2];
+            echo json_encode(array_keys($driver->stop()->functionCoverage()[$argv[2]]));
+            PHP, self::BRANCHES . '/Names.php');
+
+        self::assertSame(
+            [
+                '{main}',
+                'Fixture\Names->create', // php-code-coverage finds a method by "Class->method", also a static one
+                'Fixture\Names->increment',
+                '{closure:Fixture\Names::increment():17}', // not a method: the name of turbocov stays
+            ],
+            $names,
+        );
+    }
+
+    #[RequiresFunction('turbocov\stop_with_branches')]
     public function testStopGivesOnlyBranchesThatRanForKnownFile(): void
     {
         $functions = $this->runDriverWithBranches(self::BRANCHES, <<<'PHP'
