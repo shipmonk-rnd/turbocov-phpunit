@@ -3,11 +3,15 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../vendor/phpunit/phpunit/phpunit.xsd"
     bootstrap="bootstrap.php"
+    defaultTestSuite="default"
     failOnWarning="true"
 >
     <testsuites>
         <testsuite name="default">
             <directory suffix="Check.php">tests</directory>
+        </testsuite>
+        <testsuite name="discarded">
+            <directory suffix="Check.php">tests-discarded</directory>
         </testsuite>
     </testsuites>
 
