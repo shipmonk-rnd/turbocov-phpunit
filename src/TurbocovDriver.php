@@ -78,6 +78,11 @@ final class TurbocovDriver extends Driver
      */
     public function setGranularity(Granularity $granularity): void
     {
+        // The parent checks the branches first, thus without the branch mode it tells that branch coverage is the problem
+        if ($granularity === Granularity::LineBranchAndPath) {
+            throw new PathCoverageNotSupportedException("{$this->nameAndVersion()} does not support path coverage");
+        }
+
         // The message of the parent does not tell the reason
         if ($granularity === Granularity::LineAndBranch && !$this->canCollectBranchCoverage()) {
             throw new BranchCoverageNotSupportedException(

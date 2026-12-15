@@ -3,6 +3,7 @@
 namespace ShipMonk\Turbocov;
 
 use PHPUnit\Framework\Attributes\RequiresFunction;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use turbocov\CannotCollectException;
 use function array_map;
@@ -145,6 +146,17 @@ final class TurbocovDriverTest extends TestCase
 
         self::assertNotSame(0, $exitCode, $output);
         self::assertMatchesRegularExpression('~turbocov cannot collect branches: turbocov \S+ has no branch mode~', $output);
+        self::assertStringNotContainsString('OK (', $output);
+    }
+
+    #[TestWith(['0'])]
+    #[TestWith(['1'])]
+    public function testRunStopsWhenPathCoverageIsRequested(string $branchSetting): void
+    {
+        [$exitCode, $output] = $this->runProject(['-d', "turbocov.branches={$branchSetting}"], ['--path-coverage', '--coverage-text']);
+
+        self::assertNotSame(0, $exitCode, $output);
+        self::assertMatchesRegularExpression('~turbocov \S+ does not support path coverage~', $output);
         self::assertStringNotContainsString('OK (', $output);
     }
 
