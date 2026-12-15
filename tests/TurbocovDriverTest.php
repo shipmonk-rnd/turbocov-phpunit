@@ -127,6 +127,42 @@ final class TurbocovDriverTest extends TestCase
     }
 
     #[RequiresFunction('turbocov\stop_with_branches')]
+    public function testBranchCoverageWhenFirstTestOfFunctionIsDiscarded(): void
+    {
+        // The driver gives the branches that did not run only in the first test of a function.
+        // PHPUnit discards the coverage of that test here, and php-code-coverage must still know these branches.
+        $clover = $this->runProjectWithCoverage(
+            ['-d', 'turbocov.branches=1'],
+            ['--branch-coverage', '--testsuite', 'discarded'],
+            'Tests: 2, Assertions: 1, Incomplete: 1.',
+        );
+
+        self::assertSame(
+            [
+                'Calculator.php' => [
+                    8 => 0,
+                    10 => 0,
+                    13 => 1, // divide(): two tests ran it, the coverage of one is discarded
+                    15 => 1,
+                    16 => 0,
+                    19 => 1,
+                    22 => 0,
+                    24 => 0,
+                ],
+                'Untouched.php' => self::PROJECT_LINE_COUNTS['Untouched.php'],
+            ],
+            $this->readLineCounts($clover),
+        );
+        self::assertSame(
+            [
+                'Calculator.php' => [5, 2], // add() 0 of 1, divide() 2 of 3, neverCalled() 0 of 1
+                'Untouched.php' => [0, 0],
+            ],
+            $this->readBranchCounts($clover),
+        );
+    }
+
+    #[RequiresFunction('turbocov\stop_with_branches')]
     public function testRunStopsWhenBranchCoverageIsRequestedWithoutBranchSetting(): void
     {
         [$exitCode, $output] = $this->runProject(['-d', 'turbocov.branches=0'], ['--branch-coverage', '--coverage-text']);
@@ -271,6 +307,7 @@ final class TurbocovDriverTest extends TestCase
     private function runProjectWithCoverage(
         array $phpOptions,
         array $phpunitOptions,
+        string $expectedResult = 'OK (3 tests, 3 assertions)',
     ): string
     {
         $clover = tempnam(sys_get_temp_dir(), 'turbocov-clover');
@@ -281,7 +318,7 @@ final class TurbocovDriverTest extends TestCase
 
             self::assertSame(0, $exitCode, $output);
             self::assertStringContainsString('with turbocov ', $output);
-            self::assertStringContainsString('OK (3 tests, 3 assertions)', $output);
+            self::assertStringContainsString($expectedResult, $output);
 
             $xml = file_get_contents($clover);
             self::assertIsString($xml);
